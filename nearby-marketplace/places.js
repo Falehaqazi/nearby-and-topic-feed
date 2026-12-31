@@ -89,8 +89,7 @@ export function buildQuery(plan, center, radius) {
   // Three decimals is about 100 metres: close enough to search with, and the
   // server never learns exactly where the person is standing.
   const around = `(around:${radius},${center.lat.toFixed(3)},${center.lon.toFixed(3)})`;
-  const allDay = plan.allDay ? '["opening_hours"="24/7"]' : "";
-  const collect = (filters) => filters.map((filter) => `nwr${around}${filter}${allDay};`).join("");
+  const collect = (filters) => filters.map((filter) => `nwr${around}${filter};`).join("");
   const start = "[out:json][timeout:15];", end = `out center ${RESULT_LIMIT};`;
 
   if (plan.kinds.length) return `${start}(${collect(plan.kinds.flatMap((kind) => kind.tags))});${end}`;
@@ -174,7 +173,7 @@ export function radiusSteps(asked) {
 }
 
 export async function findBusinesses(plan, center, config, { signal, fresh = false } = {}) {
-  const key = `search:${plan.nameWords}:${plan.radius}:${buildQuery(plan, center, 0)}`;
+  const key = `search:${plan.nameWords}:${plan.allDay}:${plan.radius}:${buildQuery(plan, center, 0)}`;
   let answer = !fresh && recall(key, CACHE_HOURS * 3600000);
   const fromCache = Boolean(answer);
   let stale = false;
@@ -200,6 +199,9 @@ export async function findBusinesses(plan, center, config, { signal, fresh = fal
   return { ...answer.value, businesses, at: answer.at, fromCache, stale };
 }
 
+// "24/7" is the usual way to write it on the map, and "00:00-24:00" means the same.
+export const isAllDay = (hours) => /^(24\/7|(mo-su,? ?)?00:00-(24:00|23:59))$/i.test(hours.trim());
+
 async function searchOutwards(plan, center, config, signal) {
   const named = (list) => list.filter((b) => b.name.toLowerCase().includes(plan.nameWords));
   const wantsName = plan.kinds.length > 0 && plan.nameWords !== "";
@@ -213,12 +215,23 @@ async function searchOutwards(plan, center, config, signal) {
       if (error.allBusy && elements.length) break; // the closer search worked, so show that
       throw error;
     }
-    businesses = removeDoubles(elements.map((element) => toBusiness(element, plan)).filter(Boolean));
-    if (wantsName ? named(businesses).length : businesses.length >= 10) break; // enough to show
+    businesses = removeDoubles(elements.map((element) => toBusiness(element, plan)).filter(Boolean))
+      .filter((b) => distanceInMetres(center, b) <= step);
+    const wanted = wantsName ? named(businesses) : businesses;
+    if (plan.allDay ? wanted.some((b) => isAllDay(b.hours)) : wanted.length >= (wantsName ? 1 : 10)) break; // enough to show
   }
 
   // "apollo pharmacy": if any pharmacy nearby is called Apollo, show those only.
   const nameMatched = wantsName && named(businesses).length > 0;
   if (nameMatched) businesses = named(businesses);
-  return { businesses, radius, server, nameMatched, capped: elements.length >= RESULT_LIMIT };
+
+  // "24 hour pharmacy": most places have no hours on the map. If none is listed as open 24 hours,
+  // show the ones with no hours, and the page says they still need a check.
+  let hoursUnknown = false;
+  if (plan.allDay) {
+    const open = businesses.filter((b) => isAllDay(b.hours));
+    hoursUnknown = open.length === 0;
+    businesses = hoursUnknown ? businesses.filter((b) => !b.hours) : open;
+  }
+  return { businesses, radius, server, nameMatched, hoursUnknown, capped: elements.length >= RESULT_LIMIT };
 }

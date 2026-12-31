@@ -1,7 +1,7 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { understand } from "../understand.js";
-import { buildQuery, distanceInMetres, findBusinesses, findPlace, radiusSteps, removeDoubles } from "../places.js";
+import { buildQuery, distanceInMetres, findBusinesses, findPlace, isAllDay, radiusSteps, removeDoubles } from "../places.js";
 
 // Everything here is made up. These tests never call the real services.
 const HERE = { lat: 17.4435, lon: 78.3772 };
@@ -150,4 +150,26 @@ test("a place is looked up once and then remembered", async () => {
 test("an unknown place gives a helpful message", async () => {
   serve({ "https://finder": () => reply([]) });
   await assert.rejects(findPlace("Zzzz", null, CONFIG), /couldn't find "Zzzz"/);
+});
+
+const pharmacy = (id, hours) => ({ type: "node", id, lat: HERE.lat + id / 1000, lon: HERE.lon, tags: { amenity: "pharmacy", name: `Shop ${id}`, ...(hours && { opening_hours: hours }) } });
+
+test("24 hours: only the places listed as open all day are shown when there are some", async () => {
+  serve({ "https://first": () => reply({ elements: [pharmacy(1), pharmacy(2, "24/7"), pharmacy(3, "Mo-Su 09:00-21:00")] }) });
+  const answer = await findBusinesses(understand("24 hour pharmacy"), HERE, CONFIG);
+  assert.deepEqual(answer.businesses.map((b) => b.name), ["Shop 2"]);
+  assert.equal(answer.hoursUnknown, false);
+});
+
+test("24 hours: with none listed, places without hours are shown and marked, and places that close are not", async () => {
+  serve({ "https://first": () => reply({ elements: [pharmacy(1), pharmacy(3, "Mo-Su 09:00-21:00")] }) });
+  const answer = await findBusinesses(understand("24 hour pharmacy within 3 km"), HERE, CONFIG);
+  assert.deepEqual(answer.businesses.map((b) => b.name), ["Shop 1"]);
+  assert.equal(answer.hoursUnknown, true);
+  assert.equal(answer.radius, 3000);
+});
+
+test("both ways of writing 24 hours on the map are understood", () => {
+  for (const hours of ["24/7", "Mo-Su 00:00-24:00", "00:00-23:59"]) assert.ok(isAllDay(hours), hours);
+  for (const hours of ["", "Mo-Fr 00:00-24:00", "Mo-Su 09:00-21:00"]) assert.ok(!isAllDay(hours), hours);
 });

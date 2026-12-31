@@ -1,7 +1,7 @@
 // Connects the page to understand.js (what was asked) and places.js (the live data).
 
 import { understand } from "./understand.js";
-import { findPlace, findBusinesses, distanceInMetres } from "./places.js";
+import { findPlace, findBusinesses, distanceInMetres, isAllDay } from "./places.js";
 
 const $ = (id) => document.getElementById(id);
 const QUICK = ["Pharmacy", "Hospital", "Groceries", "Restaurant", "ATM", "Petrol", "Mechanic", "Hardware"];
@@ -58,8 +58,8 @@ async function search({ fresh = false, radius = null } = {}) {
 function explain(plan) {
   const parts = [];
   if (plan.kinds.length) parts.push(plan.kinds.map((kind) => kind.label).join(" or "));
-if (!plan.kinds.length && plan.nameWords) parts.push(`businesses with "${plan.nameWords}" in the name`);
-  if (plan.allDay) parts.push("listed as open 24 hours");
+  if (!plan.kinds.length && plan.nameWords) parts.push(`businesses with "${plan.nameWords}" in the name`);
+  if (plan.allDay) parts.push("open 24 hours");
   if (plan.radius) parts.push(`within ${metres(plan.radius)}`);
   let text = parts.length ? `Looking for: ${parts.join(", ")}.` : "";
   if (plan.ignored.length) text += ` This data has no ratings, prices or live opening status, so I left out "${plan.ignored.join('", "')}".`;
@@ -73,11 +73,14 @@ function summarise(answer, plan) {
   if (!count) {
     const wider = Math.min(answer.radius * 3, 25000);
     const canWiden = wider > answer.radius;
-    return say(`Nothing on the map within ${metres(answer.radius)}. It may exist but not be listed yet.`,
+    return say(`Nothing ${plan.allDay ? "listed as open 24 hours" : "on the map"} within ${metres(answer.radius)}. It may exist but not be listed yet.`,
       canWiden ? { label: `Try ${metres(wider)}`, run: () => search({ radius: wider }) } : again);
   }
-  let text = `${answer.capped ? "At least " : ""}${count} within ${metres(answer.radius)}, nearest first. `;
+  let text = "";
+  if (answer.hoursUnknown) text += "None of these is listed as open 24 hours. Their hours aren't on the map, so call or check before you go. ";
+  text += `${answer.capped ? "At least " : ""}${count} within ${metres(answer.radius)}, nearest first. `;
   if (answer.nameMatched) text += `Only those with "${plan.nameWords}" in the name. `;
+  else if (plan.kinds.length && plan.nameWords) text += `None has "${plan.nameWords}" in the name. `;
   text += answer.stale ? `The map servers are busy, so this is a saved answer from ${time}.` : `OpenStreetMap, fetched ${time}.`;
   if (answer.capped) text += " There may be closer ones, so try a smaller distance.";
   say(text, again);
@@ -158,7 +161,7 @@ function show(businesses) {
     const item = element("li");
     item.append(element("h2", b.name), element("p", `${metres(b.distance)} away · ${b.type}`, "kind"));
     if (b.address) item.append(element("p", b.address));
-    if (b.hours) item.append(element("p", b.hours === "24/7" ? "Open 24 hours, says the map" : `Hours on the map: ${b.hours}`));
+    if (b.hours) item.append(element("p", isAllDay(b.hours) ? "Open 24 hours, says the map" : `Hours on the map: ${b.hours}`));
     const actions = element("p", "", "actions");
     if (b.phone) actions.append(link(`Call ${b.phone}`, `tel:${b.phone.replace(/[^\d+]/g, "")}`));
     if (/^https?:\/\//i.test(b.website)) actions.append(link("Website", b.website));

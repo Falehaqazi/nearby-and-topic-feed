@@ -46,6 +46,7 @@ The location sent to a business server is rounded to about 100 metres. Distances
 ## What it does not do yet
 
 - No ratings, prices, photos or live opening status. OpenStreetMap doesn't have them, and the page says so when asked for "best" or "open now".
+- Most listings have no opening hours. When nothing nearby is listed as open 24 hours, the page shows places with unknown hours and says they need a check.
 - A business nobody has added to OpenStreetMap won't appear. Home services such as plumbers are thin in many areas.
 - Plain language is English only, matched against a word list of 34 kinds of business. Anything else is searched as a business name.
 - The backup server covers Asia, Oceania, Europe and North America. Elsewhere there is only one server.
