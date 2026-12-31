@@ -195,6 +195,7 @@ export async function findBusinesses(plan, center, config, { signal, fresh = fal
   // Distances are worked out here, on the page, from the exact position.
   const businesses = answer.value.businesses
     .map((b) => ({ ...b, distance: distanceInMetres(center, b) }))
+    .filter((b) => b.distance <= answer.value.radius) // a large building can touch the circle with its middle outside
     .sort((a, b) => a.distance - b.distance);
   return { ...answer.value, businesses, at: answer.at, fromCache, stale };
 }

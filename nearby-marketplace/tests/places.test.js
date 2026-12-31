@@ -63,6 +63,13 @@ test("results come back nearest first, with distances", async () => {
   assert.equal(calls.length, 1);
 });
 
+test("a place whose middle is outside the distance is left out", async () => {
+  const far = { type: "way", id: 99, center: { lat: HERE.lat + 0.02, lon: HERE.lon }, tags: { amenity: "pharmacy", name: "Too far" } }; // about 2.2 km
+  serve({ "https://first": () => reply({ elements: [...shops(12), far] }) });
+  const answer = await findBusinesses(understand("pharmacy"), HERE, CONFIG);
+  assert.equal(answer.businesses.length, 12);
+});
+
 test("a busy server is skipped, and is not asked again on the next search", async () => {
   serve({ "https://first": () => reply("slow down", 429), "https://second": () => reply({ elements: shops(12) }) });
   const answer = await findBusinesses(understand("pharmacy"), HERE, CONFIG);
