@@ -1,0 +1,14 @@
+{
+  "placeFinder": {
+    "url": "https://nominatim.openstreetmap.org/search",
+    "secondsBetweenCalls": 1.1
+  },
+  "businessServers": [
+    { "name": "private.coffee", "url": "https://overpass.private.coffee/api/interpreter" },
+    { "name": "dresel Asia", "url": "https://ovp.dresel.systems/api-as/interpreter", "south": -10, "north": 55, "west": 60, "east": 150 },
+    { "name": "dresel Oceania", "url": "https://ovp.dresel.systems/api-oc/interpreter", "south": -48, "north": -10.5, "west": 112, "east": 180 },
+    { "name": "dresel Europe", "url": "https://ovp.dresel.systems/api/interpreter", "south": 36, "north": 71, "west": -11, "east": 30 },
+    { "name": "dresel North America", "url": "https://ovp.dresel.systems/api-na/interpreter", "south": 25, "north": 72, "west": -170, "east": -52 }
+  ],
+  "mapStyle": "https://tiles.openfreemap.org/styles/bright"
+}

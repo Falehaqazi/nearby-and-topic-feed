@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nearby: find a business or service around you</title>
+  <link rel="stylesheet" href="lib/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>Nearby</h1>
+
+      <form id="location-form">
+        <label for="location">Where are you?</label>
+        <div class="row">
+          <input id="location" autocomplete="off" placeholder="Area and city, or click the map">
+          <button type="submit">Set</button>
+        </div>
+        <button type="button" id="use-gps" class="link">Use my current location</button>
+      </form>
+
+      <form id="search-form">
+        <label for="search">What do you need?</label>
+        <div class="row">
+          <input id="search" autocomplete="off" placeholder="24 hour pharmacy within 3 km">
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <div id="chips" class="chips" aria-label="Quick searches"></div>
+
+      <p id="understood" class="understood"></p>
+      <p id="status" class="status" role="status" aria-live="polite">Set your location, then search. Plain sentences are fine.</p>
+      <ol id="results"></ol>
+    </section>
+    <section id="map" aria-label="Map of the results"></section>
+  </main>
+  <script src="lib/maplibre-gl.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

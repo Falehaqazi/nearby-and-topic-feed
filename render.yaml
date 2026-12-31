@@ -1,0 +1,17 @@
+# Puts both prototypes online on Render's free plan.
+services:
+  - type: web
+    name: nearby-marketplace-prototype
+    runtime: static
+    rootDir: nearby-marketplace
+    staticPublishPath: .
+  - type: web
+    name: topic-feed-prototype
+    runtime: python
+    plan: free
+    rootDir: topic-feed
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: YOUTUBE_API_KEY
+        sync: false   # typed in on Render, never kept in this file

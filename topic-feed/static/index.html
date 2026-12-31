@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One topic, many platforms</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Topic feed</h1>
+    <form id="form">
+      <label for="topic">Topics or tags</label>
+      <div class="row">
+        <input id="topic" maxlength="100" autocomplete="off" placeholder="latest AI updates, #robotics">
+        <button type="submit">Show feed</button>
+      </div>
+    </form>
+    <div id="topics" class="chips" aria-label="Topics in this feed"></div>
+    <div id="filters" class="chips" aria-label="Platforms and order"></div>
+    <p id="status" role="status" aria-live="polite">Type a topic to start.</p>
+  </header>
+  <main id="feed"></main>
+  <footer>
+    Posts belong to their creators, and each card links to the original. Videos load from their platform only when you press play.
+    When YouTube is on, its <a href="https://www.youtube.com/t/terms">terms</a> and
+    <a href="https://policies.google.com/privacy">Google's privacy policy</a> apply.
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
