@@ -23,7 +23,6 @@ button.link { padding: 4px 0; color: #0f5e57; background: none; text-decoration:
 #results p { margin: 2px 0; font-size: 14px; overflow-wrap: anywhere; }
 .kind { color: #43524e; }
 .actions a { margin-right: 14px; color: #0f5e57; }
-.maplibregl-marker.active { z-index: 5; filter: hue-rotate(200deg) saturate(3); }
 @media (max-width: 760px) {
   main { display: flex; flex-direction: column; height: auto; }
   #map { order: -1; height: 38vh; }

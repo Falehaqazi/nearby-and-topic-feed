@@ -174,50 +174,50 @@ function show(businesses) {
 // ---------- map ----------
 // The list works without the map, so a map failure must not stop the search.
 
-let map = null, hereMarker = null, pins = [];
+let map = null, hereDot = null, pins = [];
 try {
-  map = new maplibregl.Map({
-    container: "map", style: config.mapStyle, center: [79, 22], zoom: 3.6,
-    attributionControl: { customAttribution: "Place search by Nominatim" },
-  });
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-  map.on("click", (event) => {
+  map = L.map("map").setView([22, 79], 4);
+  L.tileLayer(config.mapTiles, {
+    maxZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, place search by Nominatim',
+  }).addTo(map);
+  map.on("click", ({ latlng }) => {
     stopGps();
-    moveTo({ lat: event.lngLat.lat, lon: event.lngLat.lng, label: `Point on the map (${event.lngLat.lat.toFixed(4)}, ${event.lngLat.lng.toFixed(4)})` });
+    moveTo({ lat: latlng.lat, lon: latlng.lng, label: `Point on the map (${latlng.lat.toFixed(4)}, ${latlng.lng.toFixed(4)})` });
     dropPlaceFromSearch();
     search();
   });
 } catch (error) {
   console.warn("The map could not start:", error.message);
-  $("map").append(element("p", "The map can't be shown in this browser, but the list still works.", "status"));
+  $("map").textContent = "The map can't be shown in this browser, but the list still works.";
+}
+
+function dot(place, color, size) {
+  return L.circleMarker([place.lat, place.lon], { radius: size, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1, bubblingMouseEvents: false });
 }
 
 function drawHere() {
   if (!map) return;
-  hereMarker?.remove();
-  hereMarker = new maplibregl.Marker({ color: "#1d4ed8" }).setLngLat([here.lon, here.lat]).addTo(map);
-  map.easeTo({ center: [here.lon, here.lat], zoom: Math.max(map.getZoom(), 13) });
+  hereDot?.remove();
+  hereDot = dot(here, "#1d4ed8", 10).bindPopup(element("span", "You are searching from here")).addTo(map);
+  map.setView([here.lat, here.lon], Math.max(map.getZoom(), 14));
 }
 
 function drawPins(businesses) {
   if (!map) return;
   pins.forEach((pin) => pin.marker.remove());
   pins = businesses.map((b) => {
-    const marker = new maplibregl.Marker({ color: "#0f766e", scale: 0.75 })
-      .setLngLat([b.lon, b.lat])
-      .setPopup(new maplibregl.Popup({ offset: 20 }).setText(`${b.name}, ${metres(b.distance)} away`))
-      .addTo(map);
-    marker.getElement().addEventListener("click", (event) => { event.stopPropagation(); marker.togglePopup(); });
+    // A popup given plain text would read it as HTML, so it gets an element instead.
+    const marker = dot(b, "#0f766e", 8).bindPopup(element("span", `${b.name}, ${metres(b.distance)} away`)).addTo(map);
     return { id: b.id, marker };
   });
-  if (!businesses.length || !here) return;
-  const box = new maplibregl.LngLatBounds([here.lon, here.lat], [here.lon, here.lat]);
-  businesses.forEach((b) => box.extend([b.lon, b.lat]));
-  map.fitBounds(box, { padding: 50, maxZoom: 16 });
+  if (businesses.length && here) {
+    map.fitBounds([[here.lat, here.lon], ...businesses.map((b) => [b.lat, b.lon])], { padding: [40, 40], maxZoom: 16 });
+  }
 }
 
 function highlight(business) {
-  pins.forEach((pin) => pin.marker.getElement().classList.toggle("active", pin.id === business.id));
+  pins.forEach((pin) => pin.marker.setStyle({ fillColor: pin.id === business.id ? "#d97706" : "#0f766e" }));
 }
 
 // ---------- page events ----------

@@ -86,7 +86,7 @@ async def get_json(client: httpx.AsyncClient, url: str, params):
         raise SourceError("sent an answer we couldn't read")
 
 
-# ---------- Mastodon: posts, images and videos ----------
+# ---------- Mastodon: images and videos, with their text ----------
 
 async def mastodon(client, topics):
     # Mastodon is searched by hashtag, and hashtags have no spaces: "machine learning" is #machinelearning.
@@ -94,12 +94,13 @@ async def mastodon(client, topics):
     tags = [tag for tag in tags if tag]
     if not tags:
         return []
-    params = [("limit", 40)] + [("any[]", tag) for tag in tags[1:]]
+    # Only posts with a picture or a video. Text-only posts under a busy tag are mostly automatic link spam.
+    params = [("limit", 40), ("only_media", "true")] + [("any[]", tag) for tag in tags[1:]]
     data = await get_json(client, f"{MASTODON_SERVER}/api/v1/timelines/tag/{tags[0]}", params)
 
     posts = []
     for item in data:
-        if item["sensitive"] or item["in_reply_to_id"] or item.get("language") not in LANGUAGES:
+        if item["sensitive"] or item["in_reply_to_id"] or item["account"].get("bot") or item.get("language") not in LANGUAGES:
             continue
         account = item["account"]
         media = (item["media_attachments"] or [{}])[0]
@@ -134,6 +135,8 @@ async def peertube(client, topics):
             if language not in LANGUAGES or not mentions(topic, " ".join([item["name"], description, *(item.get("tags") or [])])):
                 continue
             channel = item["channel"]
+            # The search engine's own copy of the picture can't be shown on other sites, so use the video site's.
+            picture = item.get("previewPath") or item.get("thumbnailPath")
             posts.append(make_post(
                 "PeerTube", "video",
                 url=item["url"],
@@ -142,7 +145,7 @@ async def peertube(client, topics):
                 published=to_time(item["publishedAt"]),
                 title=item["name"],
                 text=plain_text(description, 180),
-                image=item.get("previewUrl") or item.get("thumbnailUrl"),
+                image=f"https://{urlparse(item['url']).netloc}{picture}" if picture else "",
                 player=item.get("embedUrl"),
             ))
     return posts
@@ -170,7 +173,7 @@ async def hacker_news(client, topics):
                 creator_url=f"https://news.ycombinator.com/user?id={item['author']}",
                 published=to_time(item["created_at"]),
                 title=item["title"],
-                text=f"{item['points']} points, {comments} comments" + (f". Links to {urlparse(link).netloc}" if link else ""),
+                text=f"{item['points']} points, {comments} {'comment' if comments == 1 else 'comments'}" + (f". Links to {urlparse(link).netloc}" if link else ""),
                 link=link,
             ))
     return posts

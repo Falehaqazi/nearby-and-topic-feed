@@ -6,6 +6,7 @@ import time
 from collections import defaultdict
 
 from .sources import SOURCES, SourceError
+from .topics import has_slur
 
 PER_CREATOR = 2             # one busy account must not fill the feed
 RETRY_AFTER_SECONDS = 60    # don't ask a failing platform again before this
@@ -46,11 +47,13 @@ async def ask(client, name, function, keep_minutes, topics):
 
 
 def tidy(posts):
-    """Newest first, no repeats, and at most two posts from one creator."""
+    """Newest first, no repeats, no slurs, and at most two posts from one creator."""
     kept, seen, by_creator = [], set(), defaultdict(int)
     for post in sorted(posts, key=lambda p: p["published"], reverse=True):
         words = (post["title"] or post["text"]).lower()[:100]
         if not post["url"] or post["url"] in seen or words in seen or by_creator[post["creator"]] >= PER_CREATOR:
+            continue
+        if has_slur(f"{post['title']} {post['text']}"):
             continue
         seen.update({post["url"], words})
         by_creator[post["creator"]] += 1

@@ -22,7 +22,7 @@ def toot(number, **changes):
 def video(number, name="A sample AI video"):
     return {
         "name": f"{name} {number}", "description": "Made up", "tags": [], "language": {"id": "en"}, "url": f"https://tube.test/w/{number}",
-        "publishedAt": (NOW - timedelta(days=number)).isoformat(), "previewUrl": "https://tube.test/p.jpg", "embedUrl": f"https://tube.test/e/{number}",
+        "publishedAt": (NOW - timedelta(days=number)).isoformat(), "previewPath": "/p.jpg", "embedUrl": f"https://tube.test/e/{number}",
         "channel": {"displayName": f"Sample channel {number}", "host": "tube.test", "url": "https://tube.test/c"},
     }
 
@@ -113,6 +113,18 @@ def test_unwanted_posts_are_left_out(platforms):
 def test_one_account_can_not_fill_the_feed():
     posts = [make_post("X", "post", f"https://x.test/{n}", "Busy bot", NOW, text=f"post {n}") for n in range(9)]
     assert len(feed.tidy(posts)) == 2
+
+
+def test_slurs_are_left_out():
+    posts = [make_post("X", "post", "https://x.test/1", "A", NOW, title="A retarded headline"), make_post("X", "post", "https://x.test/2", "B", NOW, title="Fine")]
+    assert [post["title"] for post in feed.tidy(posts)] == ["Fine"]
+
+
+def test_automatic_accounts_are_left_out(platforms):
+    bot = toot(1)
+    bot["account"]["bot"] = True
+    platforms["mastodon"] = [bot, toot(2)]
+    assert len([p for p in build(platforms)["posts"] if p["platform"] == "Mastodon"]) == 1
 
 
 def test_only_https_links_are_kept():

@@ -10,5 +10,5 @@
     { "name": "dresel Europe", "url": "https://ovp.dresel.systems/api/interpreter", "south": 36, "north": 71, "west": -11, "east": 30 },
     { "name": "dresel North America", "url": "https://ovp.dresel.systems/api-na/interpreter", "south": 25, "north": 72, "west": -170, "east": -52 }
   ],
-  "mapStyle": "https://tiles.openfreemap.org/styles/bright"
+  "mapTiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 }

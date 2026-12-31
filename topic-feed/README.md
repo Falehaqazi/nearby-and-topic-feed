@@ -48,7 +48,7 @@ To run the tests, install `requirements-dev.txt` the same way and run `python -m
 
 | Platform | What it gives | Access |
 |---|---|---|
-| Mastodon | posts, images, videos | Public hashtag timeline, no key. 300 calls per 5 minutes. |
+| Mastodon | images and videos with their text | Public hashtag timeline, no key. 300 calls per 5 minutes. |
 | PeerTube | videos | Its public search engine, Sepia Search, no key |
 | Hacker News | links and discussions | Public search API, no key. 10,000 calls an hour. |
 | YouTube | videos | Official API, free key. 100 searches a day, so answers are kept for an hour. |
@@ -68,7 +68,8 @@ Left out on purpose:
 
 ## What it does not do yet
 
-- Mastodon is searched by hashtag only, so a post without the tag is missed.
+- Mastodon is searched by hashtag only, and only posts with a picture or a video are shown.
+- Slurs are filtered with a very short word list. There is no other moderation.
 - Some PeerTube channels are copies of someone's YouTube channel. The card shows the channel that posted it there.
 - English and Hindi posts only, when the author has set a language.
 - No sign-in, saved topics or endless scrolling. A feed holds what each platform returned, usually up to about 80 posts.

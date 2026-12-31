@@ -30,7 +30,7 @@ To run the tests you need Node 20 or newer: `node --test`
 |---|---|---|
 | Businesses | OpenStreetMap, through two free Overpass servers: private.coffee and dresel.systems | Small searches, one at a time. Answers are kept for 6 hours. A server that says it is busy is left alone for 5 minutes and the other one is asked. |
 | Place names | [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Light use only. At most one request a second for each visitor, only when someone presses a button, never while typing, and answers are kept for 30 days. |
-| Map picture | OpenFreeMap with MapLibre | Free with credit, which the map shows. |
+| Map picture | OpenStreetMap's own map images, drawn with Leaflet | Light use with visible credit, which the map shows |
 
 Addresses of all services are in `config.json`, so a service can be swapped without touching the code.
 
@@ -41,7 +41,7 @@ The location sent to a business server is rounded to about 100 metres. Distances
 - `understand.js` turns the sentence into a plan: kind of business, distance, place
 - `places.js` calls the services, handles failures and keeps answers
 - `app.js` connects the page to those two
-- `lib/` holds MapLibre 5.24.2 (its licence is next to it)
+- `lib/` holds Leaflet 1.9.4, the map library (its licence is next to it)
 
 ## What it does not do yet
 

@@ -31,3 +31,11 @@ def mentions(topic: str, text: str) -> bool:
     Without this, a search for "AI" also returns "airlines".
     """
     return all(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.IGNORECASE) for word in topic.split())
+
+
+# Posts and headlines with these slurs are left out. It is a short safety net, not real moderation.
+SLURS = re.compile(r"\b(retard(s|ed)?|n[i1]gg(er|a)s?|fagg?(ot)?s?)\b", re.IGNORECASE)
+
+
+def has_slur(text: str) -> bool:
+    return bool(SLURS.search(text))
